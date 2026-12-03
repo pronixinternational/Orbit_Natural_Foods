@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-cosmos-950: #040712;
+  --color-cosmos-900: #070C1D;
+  --color-cosmos-800: #0D152E;
+  --color-champagne: #D4AF6A;
+  --color-champagne-light: #EAD19E;
+  --color-emerald-brand: #1E7A55;
+  --color-ivory: #F5F2EB;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    background-color: #050814;
+    color: #F5F2EB;
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+}
+
+/* Custom sleek dark scrollbar for drawers */
+.orbit-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.orbit-scroll::-webkit-scrollbar-track {
+  background: rgba(5, 8, 20, 0.4);
+}
+
+.orbit-scroll::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 106, 0.28);
+  border-radius: 3px;
+}
+
+.orbit-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 106, 0.5);
+}
+
+/* Luxury Metallic Champagne-Gold & Illuminated Glass Interactive Controls */
+.orbit-btn-gold {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    #fff0b8 0%,
+    #f3c969 44%,
+    #d49b35 88%,
+    #b67c1c 100%
+  );
+  color: #080c18;
+  border: 1px solid rgba(255, 240, 184, 0.9);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+    inset 0 -2px 4px rgba(130, 78, 8, 0.45),
+    0 6px 24px rgba(242, 196, 100, 0.34),
+    0 2px 8px rgba(0, 0, 0, 0.5);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.orbit-btn-gold:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 4px rgba(130, 78, 8, 0.45),
+    0 10px 30px rgba(242, 196, 100, 0.48),
+    0 4px 12px rgba(0, 0, 0, 0.55);
+}
+
+.orbit-btn-gold:active {
+  transform: translateY(0px) scale(0.985);
+}
+
+.orbit-btn-glass {
+  background: linear-gradient(
+    180deg,
+    rgba(22, 34, 72, 0.72) 0%,
+    rgba(7, 13, 33, 0.9) 100%
+  );
+  border: 1px solid rgba(242, 196, 100, 0.62);
+  color: #f8e5b2;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 178, 0.32),
+    0 4px 18px rgba(0, 0, 0, 0.45),
+    0 0 14px rgba(242, 196, 100, 0.14);
+  transition:
+    border-color 180ms ease,
+    background 180ms ease,
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.orbit-btn-glass:hover {
+  border-color: #ffe39d;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 195, 0.48),
+    0 6px 22px rgba(242, 196, 100, 0.24),
+    0 4px 14px rgba(0, 0, 0, 0.55);
+}
+
+.orbit-side-dock {
+  background: linear-gradient(
+    180deg,
+    rgba(10, 20, 48, 0.88) 0%,
+    rgba(5, 10, 26, 0.94) 100%
+  );
+  border: 1px solid rgba(242, 196, 100, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 185, 0.22),
+    0 16px 40px rgba(0, 0, 0, 0.65),
+    0 0 22px rgba(242, 196, 100, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

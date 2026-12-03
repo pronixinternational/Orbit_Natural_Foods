@@ -1,0 +1,220 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isPrimaryLeader() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'pronixinternational@gmail.com';
+    }
+
+    function isAdmin() {
+      return isPrimaryLeader()
+        || (
+          isSignedIn()
+          && request.auth.token.email_verified == true
+          && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    // 3. Entity Validation Blueprints (synchronized with firebase-blueprint.json)
+    function isValidVisitor(data) {
+      return data.keys().hasAll([
+          'visitorId',
+          'fullName',
+          'email',
+          'phone',
+          'company',
+          'country',
+          'buyerRole',
+          'interestedProduct',
+          'language',
+          'landingPath',
+          'status',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'visitorId',
+          'fullName',
+          'email',
+          'phone',
+          'company',
+          'country',
+          'buyerRole',
+          'interestedProduct',
+          'language',
+          'landingPath',
+          'status',
+          'createdAt'
+        ])
+        && isValidId(data.visitorId)
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.phone is string && data.phone.size() <= 40
+        && data.company is string && data.company.size() <= 140
+        && data.country is string && data.country.size() >= 2 && data.country.size() <= 80
+        && data.buyerRole in [
+          'Importer / Distributor',
+          'Food Manufacturer (B2B)',
+          'Retail / Private Label',
+          'Broker / Sourcing Agent',
+          'Individual / Tasting'
+        ]
+        && data.interestedProduct is string && data.interestedProduct.size() <= 100
+        && data.language is string && data.language.size() >= 2 && data.language.size() <= 10
+        && data.landingPath is string && data.landingPath.size() <= 140
+        && data.status in ['new', 'reviewed', 'converted']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll([
+          'leadId',
+          'source',
+          'buyerType',
+          'companyName',
+          'contactName',
+          'email',
+          'phone',
+          'country',
+          'category',
+          'variant',
+          'hsCode',
+          'volume',
+          'notes',
+          'status',
+          'adminNotes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'leadId',
+          'source',
+          'buyerType',
+          'companyName',
+          'contactName',
+          'email',
+          'phone',
+          'country',
+          'category',
+          'variant',
+          'hsCode',
+          'volume',
+          'notes',
+          'status',
+          'adminNotes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.leadId)
+        && data.source in ['quote-modal', 'calculator', 'village-shop', 'direct-contact']
+        && data.buyerType in [
+          'Importer / Distributor',
+          'Food Manufacturer (B2B)',
+          'Retail / Private Label',
+          'General Inquiry'
+        ]
+        && data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 140
+        && data.contactName is string && data.contactName.size() >= 2 && data.contactName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.phone is string && data.phone.size() <= 40
+        && data.country is string && data.country.size() >= 2 && data.country.size() <= 100
+        && data.category is string && data.category.size() <= 80
+        && data.variant is string && data.variant.size() <= 100
+        && data.hsCode is string && data.hsCode.size() <= 32
+        && data.volume is string && data.volume.size() <= 100
+        && data.notes is string && data.notes.size() <= 1200
+        && data.status in ['new', 'contacted', 'quoted', 'closed']
+        && data.adminNotes is string && data.adminNotes.size() <= 1200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'createdAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.displayName is string && data.displayName.size() <= 100
+        && data.role in ['owner', 'admin']
+        && data.createdAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, write: if false;
+    }
+
+    match /visitors/{visitorId} {
+      allow get: if isValidId(visitorId) && isAdmin();
+      allow list: if isPrimaryLeader();
+      allow create: if isValidId(visitorId)
+        && isValidVisitor(incoming())
+        && incoming().visitorId == visitorId
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(visitorId)
+        && isAdmin()
+        && isValidVisitor(incoming())
+        && incoming().visitorId == existing().visitorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(visitorId) && isAdmin();
+    }
+
+    match /leads/{leadId} {
+      allow get: if isValidId(leadId) && isAdmin();
+      allow list: if isPrimaryLeader();
+      allow create: if isValidId(leadId)
+        && isValidLead(incoming())
+        && incoming().leadId == leadId
+        && incoming().status == 'new'
+        && incoming().adminNotes == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(leadId)
+        && isAdmin()
+        && (existing().status != 'closed' || isAdmin())
+        && isValidLead(incoming())
+        && incoming().leadId == existing().leadId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt']);
+      allow delete: if isValidId(leadId) && isAdmin();
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isPrimaryLeader() || (isSignedIn() && request.auth.uid == adminUid));
+      allow list: if isPrimaryLeader();
+      allow create: if isValidId(adminUid)
+        && isPrimaryLeader()
+        && isValidAdminUser(incoming())
+        && incoming().uid == adminUid
+        && incoming().createdAt == request.time;
+      allow update, delete: if isValidId(adminUid) && isPrimaryLeader();
+    }
+  }
+}

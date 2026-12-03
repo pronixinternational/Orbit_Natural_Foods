@@ -1,0 +1,6 @@
+{
+  "name": "ORBIT Natural Foods",
+  "description": "Premium Indian natural food ingredients for global markets — interactive 3D ingredient universe, B2B bulk supply, and luxury retail range.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

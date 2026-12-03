@@ -1,0 +1,235 @@
+{
+  "entities": {
+    "Visitor": {
+      "title": "Visitor",
+      "description": "Visitor check-in record collected upon landing for the ORBIT Leader Desk.",
+      "type": "object",
+      "properties": {
+        "visitorId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "company": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "buyerRole": {
+          "type": "string",
+          "enum": [
+            "Importer / Distributor",
+            "Food Manufacturer (B2B)",
+            "Retail / Private Label",
+            "Broker / Sourcing Agent",
+            "Individual / Tasting"
+          ]
+        },
+        "interestedProduct": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "language": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 10
+        },
+        "landingPath": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "reviewed", "converted"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "visitorId",
+        "fullName",
+        "email",
+        "phone",
+        "company",
+        "country",
+        "buyerRole",
+        "interestedProduct",
+        "language",
+        "landingPath",
+        "status",
+        "createdAt"
+      ]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Commercial quotation RFQ or direct buyer contact enquiry.",
+      "type": "object",
+      "properties": {
+        "leadId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "source": {
+          "type": "string",
+          "enum": ["quote-modal", "calculator", "village-shop", "direct-contact"]
+        },
+        "buyerType": {
+          "type": "string",
+          "enum": [
+            "Importer / Distributor",
+            "Food Manufacturer (B2B)",
+            "Retail / Private Label",
+            "General Inquiry"
+          ]
+        },
+        "companyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "contactName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "variant": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "hsCode": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "volume": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "contacted", "quoted", "closed"]
+        },
+        "adminNotes": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "leadId",
+        "source",
+        "buyerType",
+        "companyName",
+        "contactName",
+        "email",
+        "phone",
+        "country",
+        "category",
+        "variant",
+        "hsCode",
+        "volume",
+        "notes",
+        "status",
+        "adminNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized Leader Desk operator profile.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/visitors/{visitorId}": {
+      "schema": { "$ref": "#/entities/Visitor" },
+      "description": "Landing visitor registration check-ins readable only by verified Leader Desk admins."
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Commercial quote enquiries and contact submissions readable and triaged only by verified Leader Desk admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Leader Desk operator roster controlled by the bootstrapped owner."
+    }
+  }
+}
